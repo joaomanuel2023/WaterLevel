@@ -1,35 +1,176 @@
 <!DOCTYPE html>
-<html>
+<html lang="pt-BR">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle da Caixa D'água</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard do Sistema</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
     <style>
-        body { font-family: sans-serif; text-align: center; padding: 20px; background-color: var(--tg-theme-bg-color); color: var(--tg-theme-text-color);}
-        button { padding: 15px 30px; font-size: 18px; margin: 10px; border-radius: 8px; border: none; cursor: pointer; width: 100%;}
-        .btn-on { background-color: #4CAF50; color: white; }
-        .btn-off { background-color: #f44336; color: white; }
-        .btn-auto { background-color: #2196F3; color: white; }
+        :root {
+            /* Paleta de cores vivas */
+            --bg-color: #f4f7f6;
+            --primary-blue: #007AFF;
+            --success-green: #34C759;
+            --danger-red: #FF3B30;
+            --warning-orange: #FF9500;
+            --card-bg: #ffffff;
+            --text-main: #1c1c1e;
+            --text-muted: #8e8e93;
+        }
+
+        /* Adaptação automática para o Modo Escuro do Telegram do usuário */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #000000;
+                --card-bg: #1c1c1e;
+                --text-main: #f2f2f7;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Cabeçalho do App */
+        .header {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 5px 0 0 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Container dos Botões */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Estilo Base dos Botões */
+        button {
+            width: 100%;
+            padding: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.1s, filter 0.1s;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: scale(0.96);
+            filter: brightness(0.9);
+        }
+
+        /* Cores Específicas dos Botões */
+        .btn-status {
+            background: linear-gradient(135deg, #FF9500, #FF5E3A);
+        }
+        
+        .btn-on {
+            background: linear-gradient(135deg, #34C759, #28A745);
+        }
+        
+        .btn-off {
+            background: linear-gradient(135deg, #FF3B30, #C82333);
+        }
+        
+        .btn-auto {
+            background: linear-gradient(135deg, #5AC8FA, #007AFF);
+        }
+
+        /* Ícones via emojis (simples e não requerem bibliotecas externas) */
+        .icon {
+            font-size: 20px;
+        }
     </style>
 </head>
 <body>
-    <h2>Painel de Controle</h2>
-    
-    <button class="btn-on" onclick="enviarComando('/bomba_on')">Ligar Bomba</button>
-    <button class="btn-off" onclick="enviarComando('/bomba_off')">Desligar Bomba</button>
-    <button class="btn-auto" onclick="enviarComando('/auto')">Modo Automático</button>
+
+    <div class="header">
+        <h1>Monitoramento</h1>
+        <p>Controle do Sistema via LoRa</p>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Informações</div>
+        <button class="btn-status" onclick="enviarComando('/status')">
+            <span class="icon">📊</span> Solicitar Status Atual
+        </button>
+        <p style="font-size: 12px; text-align: center; color: var(--text-muted); margin: 0;">
+            Os dados serão enviados no chat.
+        </p>
+    </div>
+
+    <div class="card">
+        <div class="section-title">Painel de Controle</div>
+        
+        <button class="btn-auto" onclick="enviarComando('/auto')">
+            <span class="icon">⚙️</span> Ativar Modo Automático
+        </button>
+
+        <div style="height: 10px;"></div> <button class="btn-on" onclick="enviarComando('/bomba_on')">
+            <span class="icon">💧</span> Ligar Bomba (Manual)
+        </button>
+        
+        <button class="btn-off" onclick="enviarComando('/bomba_off')">
+            <span class="icon">🛑</span> Desligar Bomba (Manual)
+        </button>
+    </div>
 
     <script>
-        // Inicializa o Web App
+        // Inicializa o Web App do Telegram
         let tg = window.Telegram.WebApp;
-        tg.expand(); // Abre em tela cheia
+        
+        // Expande o painel para ocupar a tela toda do celular
+        tg.expand(); 
+        
+        // Informa ao Telegram que o app está pronto para ser exibido
+        tg.ready();
 
+        // Função que envia o comando e fecha a interface
         function enviarComando(comando) {
-            // Envia o texto como se o usuário tivesse digitado no chat
+            // O Telegram exige feedback tátil no celular (vibração leve)
+            tg.HapticFeedback.impactOccurred('medium');
+            
+            // Envia o comando escolhido de volta para o ESP32 (via chat do bot)
             tg.sendData(comando); 
-            // Fecha o Mini App e volta pro chat
-            tg.close();
         }
     </script>
 </body>
